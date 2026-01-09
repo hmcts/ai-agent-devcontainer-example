@@ -1,6 +1,9 @@
 {
   "name": "Agent Development Container",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {
       "installZsh": true,
@@ -16,9 +19,7 @@
       "nvmInstallPath": "/usr/local/share/nvm"
     }
   },
-  "mounts": [
-    "source=${localWorkspaceFolder}/.devcontainer/setup-firewall.sh,target=/usr/local/bin/setup-firewall.sh,type=bind,consistency=cached"
-  ],
+  "overrideCommand": false,
   "forwardPorts": [3000, 8080],
   "portsAttributes": {
     "3000": {
@@ -32,12 +33,11 @@
     "--cap-drop=ALL",
     "--cap-add=NET_ADMIN",
     "--cap-add=NET_RAW",
+    "--security-opt", "no-new-privileges",
     "--security-opt", "seccomp=${localWorkspaceFolder}/.devcontainer/seccomp-profile.json",
     "--memory=8g",
     "--cpus=8"
   ],
-  "postStartCommand": "sudo /usr/local/bin/setup-firewall.sh",
-  "postCreateCommand": "sudo apt update; sudo apt install -y iptables dnsutils",
   "customizations": {
     "vscode": {
       "extensions": [

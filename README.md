@@ -9,6 +9,7 @@ This repository provides a devcontainer setup that creates a sandboxed environme
 - Network-level isolation using iptables firewall rules
 - System call filtering using seccomp profiles
 - Capability dropping with minimal re-addition
+- Privilege escalation prevention (no-new-privileges)
 - Resource limits (memory and CPU)
 - Mandatory access control using AppArmor profiles (optional, disabled by default)
 
@@ -17,7 +18,8 @@ This repository provides a devcontainer setup that creates a sandboxed environme
 - **Network Isolation**: Firewall rules block access to non-essential domains
 - **Seccomp Filtering**: Restricts available system calls to a safe baseline
 - **Capability Dropping**: All capabilities dropped, only NET_ADMIN and NET_RAW re-added for firewall setup
-- **Resource Limits**: Memory (2GB) and CPU (2 cores) limits prevent runaway processes
+- **No New Privileges**: Prevents privilege escalation via setuid/setgid binaries
+- **Resource Limits**: Memory and CPU limits prevent runaway processes
 - **AppArmor Confinement** (optional): Mandatory access control for file system and capability restrictions
 - **Ubuntu Base Image**: Uses Microsoft's official devcontainer base image
 - **Git Integration**: Pre-configured with Git for version control operations
@@ -33,8 +35,9 @@ The container applies the following security measures via `runArgs`:
 |---------|-------|---------|
 | `--cap-drop=ALL` | Drop all capabilities | Minimise attack surface |
 | `--cap-add=NET_ADMIN,NET_RAW` | Re-add specific caps | Required for iptables firewall |
-| `--memory=2g` | 2GB memory limit | Prevent resource exhaustion |
-| `--cpus=2` | 2 CPU cores | Prevent CPU exhaustion |
+| `--security-opt=no-new-privileges` | Prevent privilege escalation | Block setuid/setgid exploits |
+| `--memory` | Memory limit | Prevent resource exhaustion |
+| `--cpus` | CPU core limit | Prevent CPU exhaustion |
 
 ### Network Firewall
 
@@ -191,6 +194,8 @@ Additional devcontainer features can be added in `.devcontainer/devcontainer.jso
 .
 ├── .devcontainer/
 │   ├── devcontainer.json        # Container configuration
+│   ├── Dockerfile               # Container image with security setup
+│   ├── entrypoint.sh            # Runs firewall at container startup
 │   ├── setup-firewall.sh        # Network firewall setup script
 │   ├── seccomp-profile.json     # System call filter profile
 │   ├── apparmor-profile         # AppArmor security profile (optional)
