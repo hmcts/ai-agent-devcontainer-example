@@ -1,0 +1,6 @@
+# Environment files - never commit secrets to version control
+# If you need environment variables, create a .env file locally
+# and use runArgs: ["--env-file", ".env"] in devcontainer.json
+.env
+.env.local
+.env.*.local
